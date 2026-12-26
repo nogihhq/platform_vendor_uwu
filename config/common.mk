@@ -1,6 +1,7 @@
 # Device trees must declare these capabilities before inheriting this file:
 #   UWU_DEVICE_TYPE := phone | tablet | foldable
 #   UWU_SUPPORTS_TELEPHONY := true | false
+#   USE_XIAOMI_MARKETNAME_IN_DEVICE_DEFAULT_NAME := y | n (optional, default n)
 ifeq ($(strip $(UWU_DEVICE_TYPE)),)
 $(error UWU_DEVICE_TYPE must be set to phone, tablet, or foldable)
 endif
@@ -19,6 +20,19 @@ $(error UWU_SUPPORTS_TELEPHONY must contain exactly one value)
 endif
 ifeq ($(filter $(UWU_SUPPORTS_TELEPHONY),true false),)
 $(error Invalid UWU_SUPPORTS_TELEPHONY: $(UWU_SUPPORTS_TELEPHONY))
+endif
+
+# Compile-time switch for default device name in SettingsProvider:
+# y -> use ro.product.marketname (fallback to Build.MODEL if unset)
+# n / unset -> AOSP default (Build.MODEL)
+ifneq ($(strip $(USE_XIAOMI_MARKETNAME_IN_DEVICE_DEFAULT_NAME)),)
+ifeq ($(filter $(USE_XIAOMI_MARKETNAME_IN_DEVICE_DEFAULT_NAME),y n),)
+$(error USE_XIAOMI_MARKETNAME_IN_DEVICE_DEFAULT_NAME must be y or n)
+endif
+endif
+ifeq ($(USE_XIAOMI_MARKETNAME_IN_DEVICE_DEFAULT_NAME),y)
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.uwu.use_marketname_in_device_default_name=true
 endif
 
 WITH_GMS_COMMS_SUITE := $(UWU_SUPPORTS_TELEPHONY)
